@@ -1,0 +1,56 @@
+{
+  "_help": "قائمة الألعاب. ready=true تنلعب، false تطلع (قريباً). players = كم لاعب تتحمل اللعبة. buttons = أزرار الموبايل وأي زر كيبورد يدوس. stick = الجويستك يدوس الأسهم.",
+  "games": [
+    {
+      "id": "rescue",
+      "ready": true,
+      "name": "IBRA RESCUE",
+      "nameAr": "حبل النجاة",
+      "desc": "سوق الهليكوبتر وأنقذ الناس بالحبل",
+      "url": "games/rescue/index.html",
+      "icon": "games/rescue/icon.png",
+      "color": "#ff8a1f",
+      "players": 1,
+      "stick": "arrows",
+      "buttons": [
+        { "id": "A", "label": "اختيار", "code": "Enter", "color": "#5be37d" },
+        { "id": "B", "label": "إيقاف / رجوع", "code": "Escape", "color": "#ff5f5f" },
+        { "id": "X", "label": "طوّل الحبل", "code": "KeyE", "color": "#3ad1f0" },
+        { "id": "Y", "label": "قصّر الحبل", "code": "KeyQ", "color": "#f5c542" }
+      ],
+      "extra": [
+        { "label": "إعادة المهمة", "code": "KeyR" }
+      ]
+    },
+    {
+      "id": "tank",
+      "ready": false,
+      "name": "IBRA TANK",
+      "nameAr": "الدبابة",
+      "desc": "قريباً — نسخة خفيفة للتلفزيون",
+      "emoji": "🛡️",
+      "color": "#8fae3c",
+      "players": 2
+    },
+    {
+      "id": "zombie",
+      "ready": false,
+      "name": "IBRA ZOMBIE",
+      "nameAr": "زومبي العراق",
+      "desc": "قريباً — نسخة خفيفة للتلفزيون",
+      "emoji": "🧟",
+      "color": "#7a5cff",
+      "players": 4
+    },
+    {
+      "id": "penguins",
+      "ready": false,
+      "name": "IBRA PENGUINS",
+      "nameAr": "البطاريق",
+      "desc": "قريباً",
+      "emoji": "🐧",
+      "color": "#3ad1f0",
+      "players": 1
+    }
+  ]
+}

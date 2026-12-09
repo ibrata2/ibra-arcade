@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IBRA ARCADE</title>
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<!-- اللعبة: خارج المسرح حتى تاخذ دقة الشاشة الحقيقية (أخف على التلفزيون) -->
+<section id="game" hidden>
+  <div id="gameHud" class="gamehud"></div>
+</section>
+<div id="stage">
+  <!-- الخلفية -->
+  <div class="bg"><i class="orb o1"></i><i class="orb o2"></i><i class="grid"></i></div>
+
+  <!-- الرئيسية -->
+  <section id="home">
+    <header class="top">
+      <div class="brand">
+        <img src="../icon.png" alt="" class="logo" onerror="this.style.display='none'">
+        <div>
+          <h1>IBRA ARCADE</h1>
+          <p>موبايلك هو الجويستك</p>
+        </div>
+      </div>
+      <div class="clock"><b id="clockTime">--:--</b><span id="clockDate"></span></div>
+    </header>
+
+    <div class="main">
+      <div class="left">
+        <h2 class="sec">الألعاب</h2>
+        <div id="games" class="games"></div>
+        <div class="tools">
+          <button class="tool focusable" data-act="about"><span>ℹ</span>حول</button>
+          <button class="tool focusable" data-act="update" id="btnUpdate" hidden><span>⬇</span>تحديث</button>
+          <div id="verStatus" class="ver"></div>
+        </div>
+      </div>
+
+      <aside class="connect">
+        <div class="qrbox">
+          <div id="qr"></div>
+        </div>
+        <h3>امسح الكود بكاميرا الموبايل</h3>
+        <p class="hint">لازم الموبايل والتلفزيون على نفس الواي فاي</p>
+        <div class="url" id="padUrl">...</div>
+        <div class="players" id="players"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- مؤشر الماوس من الموبايل -->
+  <div id="cursor" hidden></div>
+
+  <!-- حول -->
+  <div id="about" class="modal" hidden>
+    <div class="card">
+      <img src="../icon.png" alt="" class="alogo" onerror="this.style.display='none'">
+      <h2>IBRA ARCADE</h2>
+      <p class="aver" id="aboutVer"></p>
+      <p class="by">برمجة وتطوير ابراهيم الخزرجي</p>
+      <ul class="links">
+        <li><b>موقع تطبيقاتي</b><span>ibraprogram.netlify.app</span></li>
+        <li><b>تليكرام</b><span>t.me/ibraprogram</span></li>
+        <li><b>تيك توك</b><span>ibraprogram</span></li>
+      </ul>
+      <button class="btn focusable" data-act="closeModal">رجوع</button>
+    </div>
+  </div>
+
+  <!-- خروج -->
+  <div id="exit" class="modal" hidden>
+    <div class="card small">
+      <h2>تطلع من IBRA ARCADE؟</h2>
+      <div class="row">
+        <button class="btn focusable" data-act="exitYes">إي، اطلع</button>
+        <button class="btn ghost focusable" data-act="closeModal">لا</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+<script src="../lib/qrcode.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07060a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>IBRA ARCADE — الجويستك</title>
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="stylesheet" href="pad.css">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <div class="me" id="me"><i id="pnum">?</i><span id="pname">…</span></div>
+    <div class="title" id="gtitle">IBRA ARCADE</div>
+    <div class="acts">
+      <button id="bMouse" title="ماوس" aria-label="ماوس">🖱</button>
+      <button id="bHome" title="الرئيسية" aria-label="الرئيسية">⌂</button>
+      <button id="bFull" title="ملء الشاشة" aria-label="ملء الشاشة">⛶</button>
+    </div>
+  </header>
+
+  <main id="pad">
+    <div class="side stickSide">
+      <div id="stick" class="stick"><div class="ring"></div><div id="knob" class="knob"></div>
+        <span class="ar u">▲</span><span class="ar d">▼</span><span class="ar l">◀</span><span class="ar r">▶</span>
+      </div>
+    </div>
+    <div class="center" id="extra"></div>
+    <div class="side btnSide">
+      <div id="buttons" class="abxy"></div>
+    </div>
+  </main>
+
+  <main id="touchpad" hidden>
+    <div class="tp" id="tp"><span>حرّك إصبعك هنا حتى يتحرك المؤشر<br>ودوس دوسة خفيفة حتى تختار</span></div>
+    <div class="tpbtns">
+      <button id="tpClick" class="big">اختيار</button>
+      <button id="tpBack" class="big ghost">رجوع</button>
+    </div>
+  </main>
+
+  <div id="wait" class="over" hidden>
+    <div class="box"><div class="big">👀</div><h2>اللاعب <b id="ctrlP">1</b> يلعب هسه</h2><p>هاي اللعبة لاعب واحد. انتظر دورك</p></div>
+  </div>
+
+  <div id="status" class="over">
+    <div class="box"><div class="spin"></div><h2 id="stText">جاري الاتصال بالتلفزيون…</h2><p id="stSub">تأكد الموبايل على نفس الواي فاي</p></div>
+  </div>
+
+  <div id="nameDlg" class="over" hidden>
+    <form class="box" id="nameForm">
+      <div class="big">🎮</div>
+      <h2>شنو اسمك؟</h2>
+      <p>يطلع اسمك على التلفزيون</p>
+      <input id="nameIn" maxlength="14" autocomplete="off" placeholder="مثلاً: ابراهيم">
+      <button class="big" type="submit">يلا نلعب</button>
+    </form>
+  </div>
+
+  <div id="rotate" class="rotate"><div>📱↻</div><p>لف الموبايل بالعرض حتى يصير جويستك</p></div>
+</div>
+<script src="pad.js"></script>
+</body>
+</html>

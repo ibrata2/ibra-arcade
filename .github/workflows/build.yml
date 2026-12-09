@@ -1,0 +1,74 @@
+name: Build & Release (Android TV)
+
+# كل دفع على main: يجيب آخر نسخة من ألعابي، يبني APK للتلفزيون، وينشره بالإصدارات حسب رقم ملف VERSION
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---------- الألعاب ----------
+      - name: Get IBRA RESCUE
+        uses: actions/checkout@v4
+        with:
+          repository: ibrata2/ibra-rescue
+          path: games-src/rescue
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+
+      - name: Put games inside the app
+        run: |
+          set -e
+          cd games-src/rescue
+          v=$(node -p "require('./package.json').version")
+          printf "// يتحدّث تلقائياً من package.json وقت البناء\nwindow.APP_VERSION = '%s';\n" "$v" > app/js/version.js
+          node tools/sound-manifest.js || true
+          cd ../..
+          rm -rf app/src/main/assets/web/games/rescue
+          cp -r games-src/rescue/app app/src/main/assets/web/games/rescue
+          ls app/src/main/assets/web/games/rescue | head
+
+      # ---------- البناء ----------
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Read version
+        id: ver
+        run: echo "v=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        run: gradle assembleRelease --no-daemon -PappVersion=${{ steps.ver.outputs.v }}
+
+      - name: Name the file
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/IBRA-ARCADE-${{ steps.ver.outputs.v }}-android-tv.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-tv
+          path: out/*.apk
+
+      # ---------- النشر ----------
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.v }}
+          name: IBRA ARCADE ${{ steps.ver.outputs.v }}
+          body_path: RELEASE_NOTES.md
+          files: out/*.apk
+          make_latest: true

@@ -1,0 +1,238 @@
+/* IBRA ARCADE — عصا التحكم بالموبايل (تنفتح من QR التلفزيون، بدون تنزيل تطبيق) */
+(function () {
+  'use strict';
+  var COLORS = { 1: '#f5c542', 2: '#3ad1f0', 3: '#ff5fa2', 4: '#5be37d' };
+  var $ = function (s) { return document.querySelector(s); };
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var myId = store('ibraPadId');
+  if (!myId) { myId = Math.random().toString(36).slice(2) + Date.now().toString(36); store('ibraPadId', myId); }
+  var myName = store('ibraPadName') || '';
+
+  var ws = null, me = 0, layout = null, active = true, everConnected = false;
+  var keysDown = {};
+
+  // ---------------------------------------------------------------- الاتصال
+  function connect() {
+    var url = 'ws://' + location.host + '/ws?role=pad&id=' + encodeURIComponent(myId) + '&name=' + encodeURIComponent(myName);
+    ws = new WebSocket(url);
+    ws.onopen = function () { everConnected = true; };
+    ws.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.t === 'welcome') { me = m.p; setPlayer(); hideStatus(); return; }
+      if (m.t === 'full') { showStatus('التلفزيون مليان (4 لاعبين)', 'انتظر واحد يطلع وجرب مرة ثانية', false); return; }
+      if (m.t === 'layout') { applyLayout(m); return; }
+      if (m.t === 'vibrate') { buzz(m.ms || 60); return; }
+    };
+    ws.onclose = function () {
+      releaseAll(false);
+      showStatus(everConnected ? 'انقطع الاتصال… أرجع أتصل' : 'جاري الاتصال بالتلفزيون…', 'تأكد الموبايل على نفس الواي فاي وتطبيق IBRA ARCADE مفتوح', true);
+      setTimeout(connect, 1200);
+    };
+  }
+  function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  setInterval(function () { send({ t: 'ping' }); }, 15000);
+
+  function showStatus(t, sub, spin) {
+    $('#stText').textContent = t; $('#stSub').textContent = sub || '';
+    $('#status .spin').style.display = spin ? '' : 'none';
+    $('#status').hidden = false;
+  }
+  function hideStatus() { $('#status').hidden = true; if (!myName) askName(); }
+
+  function setPlayer() {
+    var c = COLORS[me] || '#f5c542';
+    document.documentElement.style.setProperty('--pc', c);
+    $('#pnum').textContent = me;
+    $('#pname').textContent = myName || ('لاعب ' + me);
+    var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = '#07060a';
+  }
+
+  function askName() {
+    $('#nameIn').value = myName;
+    $('#nameDlg').hidden = false;
+    setTimeout(function () { $('#nameIn').focus(); }, 50);
+  }
+  $('#nameForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    myName = ($('#nameIn').value || '').trim().slice(0, 14) || ('لاعب ' + me);
+    store('ibraPadName', myName);
+    $('#nameDlg').hidden = true;
+    $('#nameIn').blur();
+    setPlayer();
+    send({ t: 'hello', name: myName });
+    goFull();
+  });
+  $('#me').addEventListener('click', askName);
+
+  // ---------------------------------------------------------------- الواجهة حسب اللعبة
+  function applyLayout(m) {
+    layout = m;
+    active = m.active !== false;
+    $('#gtitle').textContent = m.title || 'IBRA ARCADE';
+    $('#wait').hidden = active;
+    if (!active) { $('#ctrlP').textContent = m.controller || 1; releaseAll(true); }
+
+    var box = $('#buttons'); box.innerHTML = '';
+    var btns = m.buttons || [];
+    box.className = 'abxy' + (btns.length <= 2 ? ' n2' : '');
+    btns.slice(0, 4).forEach(function (b) {
+      var el = document.createElement('button');
+      el.className = b.id || 'A';
+      el.style.setProperty('--bc', b.color || '#f2c35b');
+      el.innerHTML = '<b>' + (b.id || '') + '</b><small>' + (b.label || '') + '</small>';
+      bindHold(el, b.code);
+      box.appendChild(el);
+    });
+
+    var ex = $('#extra'); ex.innerHTML = '';
+    (m.extra || []).forEach(function (b) {
+      var el = document.createElement('button');
+      el.textContent = b.label;
+      bindHold(el, b.code);
+      ex.appendChild(el);
+    });
+  }
+
+  function bindHold(el, code) {
+    var pid = null;
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      pid = e.pointerId;
+      try { el.setPointerCapture(pid); } catch (x) { }
+      el.classList.add('down'); key(code, true); buzz(14);
+    });
+    function up(e) {
+      if (pid === null || (e && e.pointerId !== pid)) return;
+      pid = null; el.classList.remove('down'); key(code, false);
+    }
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  function key(code, down) {
+    if (!code) return;
+    if (down) { if (keysDown[code]) return; keysDown[code] = true; }
+    else { if (!keysDown[code]) return; delete keysDown[code]; }
+    send({ t: 'k', c: code, d: down ? 1 : 0 });
+  }
+  function releaseAll(notify) {
+    Object.keys(keysDown).forEach(function (c) { if (notify) send({ t: 'k', c: c, d: 0 }); });
+    keysDown = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.down'), function (el) { el.classList.remove('down'); });
+    setStick(0, 0, true);
+  }
+
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+
+  // ---------------------------------------------------------------- الجويستك (8 اتجاهات → أسهم)
+  var stick = $('#stick'), knob = $('#knob'), stickPid = null, dirNow = '';
+  var DIRS = { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight' };
+
+  function stickMove(e) {
+    var r = stick.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
+    var dx = e.clientX - cx, dy = e.clientY - cy;
+    var len = Math.sqrt(dx * dx + dy * dy), max = R * 0.62;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    setStick(dx, dy, false);
+    // الاتجاه
+    var dir = '';
+    if (len > R * 0.22) {
+      var a = Math.atan2(dy, dx) * 180 / Math.PI; // 0 = يمين ، 90 = جوه
+      if (a > -67.5 && a < 67.5) dir += 'r';
+      if (a > 112.5 || a < -112.5) dir += 'l';
+      if (a > 22.5 && a < 157.5) dir += 'd';
+      if (a < -22.5 && a > -157.5) dir += 'u';
+    }
+    applyDir(dir);
+  }
+  function setStick(dx, dy, reset) {
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    if (reset) { applyDir(''); stick.classList.remove('active'); }
+  }
+  function applyDir(dir) {
+    if (dir === dirNow) return;
+    var old = dirNow; dirNow = dir;
+    'udlr'.split('').forEach(function (c) {
+      var was = old.indexOf(c) >= 0, is = dir.indexOf(c) >= 0;
+      if (was && !is) key(DIRS[c], false);
+      if (is && !was) { key(DIRS[c], true); }
+      var el = stick.querySelector('.ar.' + c); if (el) el.classList.toggle('on', is);
+    });
+    if (dir && dir !== old) buzz(8);
+  }
+  stick.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); stickPid = e.pointerId;
+    try { stick.setPointerCapture(stickPid); } catch (x) { }
+    stick.classList.add('active'); stickMove(e);
+  });
+  stick.addEventListener('pointermove', function (e) { if (e.pointerId === stickPid) stickMove(e); });
+  function stickUp(e) { if (e.pointerId !== stickPid) return; stickPid = null; setStick(0, 0, true); }
+  stick.addEventListener('pointerup', stickUp);
+  stick.addEventListener('pointercancel', stickUp);
+  stick.addEventListener('lostpointercapture', stickUp);
+
+  // ---------------------------------------------------------------- وضع الماوس
+  var mouseMode = false;
+  $('#bMouse').addEventListener('click', function () {
+    mouseMode = !mouseMode;
+    releaseAll(true);
+    $('#bMouse').classList.toggle('on', mouseMode);
+    $('#pad').hidden = mouseMode; $('#touchpad').hidden = !mouseMode;
+    if (mouseMode) send({ t: 'm', x: 0, y: 0 });
+  });
+  var tp = $('#tp'), last = null, moved = 0, downAt = 0, acc = { x: 0, y: 0 }, flushT = 0;
+  tp.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); last = { x: e.clientX, y: e.clientY }; moved = 0; downAt = Date.now();
+    try { tp.setPointerCapture(e.pointerId); } catch (x) { }
+  });
+  tp.addEventListener('pointermove', function (e) {
+    if (!last) return;
+    var dx = e.clientX - last.x, dy = e.clientY - last.y;
+    last = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy);
+    // تسريع خفيف للحركات السريعة
+    var sp = Math.sqrt(dx * dx + dy * dy), f = sp > 12 ? 1.8 : 1;
+    acc.x += dx * f; acc.y += dy * f;
+    if (!flushT) flushT = requestAnimationFrame(function () {
+      flushT = 0;
+      if (acc.x || acc.y) send({ t: 'm', x: Math.round(acc.x), y: Math.round(acc.y) });
+      acc.x = acc.y = 0;
+    });
+  });
+  tp.addEventListener('pointerup', function () {
+    if (last && moved < 10 && Date.now() - downAt < 300) { send({ t: 'tap' }); buzz(14); }
+    last = null;
+  });
+  $('#tpClick').addEventListener('click', function () { send({ t: 'tap' }); buzz(14); });
+  $('#tpBack').addEventListener('pointerdown', function (e) { e.preventDefault(); key('Escape', true); buzz(14); });
+  $('#tpBack').addEventListener('pointerup', function () { key('Escape', false); });
+
+  // ---------------------------------------------------------------- أزرار الشريط
+  $('#bHome').addEventListener('click', function () { releaseAll(true); send({ t: 'home' }); buzz(20); });
+  function goFull() {
+    var d = document.documentElement;
+    var req = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      try {
+        var p = req.call(d);
+        if (p && p.then) p.then(function () { try { screen.orientation.lock('landscape').catch(function () { }); } catch (e) { } }).catch(function () { });
+      } catch (e) { }
+    }
+  }
+  $('#bFull').addEventListener('click', goFull);
+  // أول لمسة بعد الاتصال تفتح ملء الشاشة
+  document.addEventListener('pointerdown', function once() {
+    if (!me) return;
+    document.removeEventListener('pointerdown', once);
+    if ($('#nameDlg').hidden) goFull();
+  });
+
+  // إذا طلع من الصفحة نفلت الأزرار حتى ما تعلگ
+  document.addEventListener('visibilitychange', function () { if (document.hidden) releaseAll(true); });
+  addEventListener('blur', function () { releaseAll(true); });
+
+  connect();
+})();

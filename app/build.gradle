@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// رقم النسخة يجي من ملف VERSION (البناء بـ GitHub يقراه)
+def appVersion = (project.findProperty('appVersion') ?: rootProject.file('VERSION').text.trim()).toString()
+def parts = appVersion.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 } + [0, 0, 0]
+def appCode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+
+android {
+    namespace 'com.ibraprogram.arcade'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.ibraprogram.arcade'
+        minSdk 21
+        targetSdk 34
+        versionCode appCode
+        versionName appVersion
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KS_FILE') ?: rootProject.file('mobile/ibra-arcade.keystore').path)
+            storePassword System.getenv('KS_PASS') ?: 'ibraarcade2026'
+            keyAlias System.getenv('KS_ALIAS') ?: 'ibraarcade'
+            keyPassword System.getenv('KS_PASS') ?: 'ibraarcade2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    androidResources {
+        // الأصوات والصور مضغوطة أصلاً
+        noCompress 'mp3', 'ogg', 'png', 'jpg', 'webp', 'glb'
+    }
+}
