@@ -33,6 +33,7 @@ jobs:
           printf "// يتحدّث تلقائياً من package.json وقت البناء\nwindow.APP_VERSION = '%s';\n" "$v" > app/js/version.js
           node tools/sound-manifest.js || true
           cd ../..
+          mkdir -p app/src/main/assets/web/games
           rm -rf app/src/main/assets/web/games/rescue
           cp -r games-src/rescue/app app/src/main/assets/web/games/rescue
           ls app/src/main/assets/web/games/rescue | head
