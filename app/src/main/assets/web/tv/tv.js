@@ -127,6 +127,7 @@
       renderPlayers();
       if (isNew) toast((m.name || ('لاعب ' + m.p)) + ' دخل', m.p);
       sendLayout(m.p);
+      postPlayers();
       return;
     }
     if (m.t === 'leave') {
@@ -135,11 +136,12 @@
       delete players[m.p];
       renderPlayers();
       if (current) sendLayoutAll(); // يمكن الدور انتقل للاعب ثاني
+      postPlayers();
       return;
     }
     var p = m.from;
     if (!p) return;
-    if (m.t === 'hello') { players[p] = { name: m.name || ('لاعب ' + p) }; renderPlayers(); sendLayout(p); return; }
+    if (m.t === 'hello') { players[p] = { name: m.name || ('لاعب ' + p) }; renderPlayers(); sendLayout(p); postPlayers(); return; }
     if (m.t === 'k') { onKey(p, m.c, !!m.d); return; }
     if (m.t === 'm') { moveCursor(m.x, m.y); return; }
     if (m.t === 'tap') { tapCursor(); return; }
@@ -181,7 +183,7 @@
       if (current.keymap && current.keymap[p] && current.keymap[p][code]) c = current.keymap[p][code];
       // قوائم اللعبة (أزرار HTML): الأسهم تتنقل و Enter يختار
       if (current.nav && gameNav(c, down)) return;
-      fireInGame(c, down);
+      if (current.input !== 'pad') fireInGame(c, down);
       // واجهة للألعاب اللي تريد تعرف رقم اللاعب
       try { if ($('#frame')) $('#frame').contentWindow.postMessage({ ibraPad: { p: p, code: code, down: down } }, '*'); } catch (e) { }
       return;
@@ -247,6 +249,21 @@
     }
     return true;
   }
+
+
+  // ---------------------------------------------------------------- اللاعبين للعبة
+  function postPlayers() {
+    var f = $('#frame'); if (!f || !current) return;
+    var list = {};
+    for (var p = 1; p <= 4; p++) if (players[p]) list[p] = { name: players[p].name, color: COLORS[p] };
+    try { f.contentWindow.postMessage({ ibraPlayers: list }, '*'); } catch (e) { }
+  }
+  // اللعبة تطلب اهتزاز موبايل لاعب: {ibraVibrate:{p:2,ms:80}}
+  addEventListener('message', function (e) {
+    var m = e.data && e.data.ibraVibrate;
+    if (m && m.p) send({ t: 'vibrate', to: m.p, ms: m.ms || 60 });
+    if (e.data && e.data.ibraWantPlayers) postPlayers();
+  });
 
   function releaseAll(p) {
     var h = held[p]; if (!h) return;
@@ -362,7 +379,7 @@
     var f = document.createElement('iframe');
     f.id = 'frame';
     f.setAttribute('allow', 'autoplay; fullscreen; gamepad');
-    f.onload = function () { try { f.contentWindow.focus(); } catch (e) { } };
+    f.onload = function () { try { f.contentWindow.focus(); } catch (e) { } postPlayers(); };
     f.src = '../' + g.url;
     $('#game').insertBefore(f, $('#gameHud'));
     $('#home').hidden = true;

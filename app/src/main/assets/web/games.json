@@ -147,6 +147,33 @@
       ]
     },
     {
+      "id": "zombie",
+      "ready": true,
+      "name": "IBRA ZOMBIE",
+      "nameAr": "زومبي جماعي",
+      "desc": "لحد 4 لاعبين ضد زومبي بغداد",
+      "url": "games/zombie/index.html",
+      "icon": "games/zombie/icon.png",
+      "color": "#6bbf3a",
+      "players": 4,
+      "input": "pad",
+      "stick": "arrows",
+      "buttons": [
+        {
+          "id": "A",
+          "label": "ضرب",
+          "code": "Space",
+          "color": "#ff5f5f"
+        },
+        {
+          "id": "B",
+          "label": "ركضة",
+          "code": "ShiftLeft",
+          "color": "#3ad1f0"
+        }
+      ]
+    },
+    {
       "id": "penguins",
       "ready": false,
       "name": "IBRA PENGUINS",
