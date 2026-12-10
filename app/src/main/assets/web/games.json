@@ -147,16 +147,6 @@
       ]
     },
     {
-      "id": "zombie",
-      "ready": false,
-      "name": "IBRA ZOMBIE",
-      "nameAr": "زومبي العراق",
-      "desc": "قريباً — نسخة خفيفة للتلفزيون",
-      "emoji": "🧟",
-      "color": "#7a5cff",
-      "players": 4
-    },
-    {
       "id": "penguins",
       "ready": false,
       "name": "IBRA PENGUINS",
