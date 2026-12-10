@@ -179,12 +179,73 @@
       var c = code;
       // ألعاب أكثر من لاعب: كل لاعب ممكن ياخذ أزرار مختلفة (keymap بملف الألعاب)
       if (current.keymap && current.keymap[p] && current.keymap[p][code]) c = current.keymap[p][code];
+      // قوائم اللعبة (أزرار HTML): الأسهم تتنقل و Enter يختار
+      if (current.nav && gameNav(c, down)) return;
       fireInGame(c, down);
       // واجهة للألعاب اللي تريد تعرف رقم اللاعب
       try { if ($('#frame')) $('#frame').contentWindow.postMessage({ ibraPad: { p: p, code: code, down: down } }, '*'); } catch (e) { }
       return;
     }
     if (down) homeKey(code);
+  }
+
+
+  // ---------------------------------------------------------------- تنقل بقوائم الألعاب
+  // بعض الألعاب قوائمها أزرار تنلمس بالماوس بس؛ هنا الأسهم تمشي بينها و A تختار
+  var NAV_STYLE = '.ibra-navf{outline:4px solid #f2c35b!important;outline-offset:3px!important;box-shadow:0 0 0 8px rgba(242,195,91,.35)!important}';
+  function navButtons(d, w) {
+    var boxes = d.querySelectorAll(current.nav), out = [];
+    Array.prototype.forEach.call(boxes, function (box) {
+      var cs = w.getComputedStyle(box);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.5) return;
+      Array.prototype.forEach.call(box.querySelectorAll('button,[role=option],a[href],input,select,label.btn'), function (b) {
+        if (b.disabled || b.closest('[hidden]')) return;
+        var r = b.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) return;
+        var bs = w.getComputedStyle(b);
+        if (bs.visibility === 'hidden' || bs.display === 'none') return;
+        out.push(b);
+      });
+    });
+    return out;
+  }
+  function gameNav(code, down) {
+    if (!/^Arrow|^Enter$|^Space$/.test(code)) return false;
+    var f = $('#frame'), w, d;
+    try { w = f.contentWindow; d = w.document; } catch (e) { return false; }
+    var list = navButtons(d, w);
+    if (!list.length) return false;
+    if (!down) return true;
+    if (!d.getElementById('ibra-nav-style')) {
+      var st = d.createElement('style'); st.id = 'ibra-nav-style'; st.textContent = NAV_STYLE; (d.head || d.body).appendChild(st);
+    }
+    var cur = d.querySelector('.ibra-navf');
+    if (list.indexOf(cur) < 0) {
+      if (cur) cur.classList.remove('ibra-navf');
+      cur = list.indexOf(d.activeElement) >= 0 ? d.activeElement : list[0];
+      cur.classList.add('ibra-navf');
+      if (/^Arrow/.test(code)) return true;
+    }
+    if (code === 'Enter' || code === 'Space') {
+      if (cur.tagName === 'INPUT' || cur.tagName === 'SELECT') { cur.focus(); return true; }
+      cur.click(); return true;
+    }
+    var dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[code];
+    var r0 = cur.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2, best = null, bestD = 1e9;
+    list.forEach(function (el) {
+      if (el === cur) return;
+      var r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+      var along = dir[0] ? dx * dir[0] : dy * dir[1];
+      if (along <= 2) return;
+      var dist = along + (dir[0] ? Math.abs(dy) : Math.abs(dx)) * 2.5;
+      if (dist < bestD) { bestD = dist; best = el; }
+    });
+    if (best) {
+      cur.classList.remove('ibra-navf'); best.classList.add('ibra-navf');
+      try { best.focus({ preventScroll: true }); } catch (e) { }
+      if (best.scrollIntoView) try { best.scrollIntoView({ block: 'nearest' }); } catch (e) { }
+    }
+    return true;
   }
 
   function releaseAll(p) {
@@ -220,6 +281,8 @@
     var list = focusables(); if (!list.length) return;
     focusIdx = Math.max(0, Math.min(list.length - 1, i));
     list.forEach(function (el, k) { el.classList.toggle('focus', k === focusIdx); });
+    var f = list[focusIdx];
+    if (f && f.scrollIntoView && f.classList.contains('gcard')) { try { f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { f.scrollIntoView(false); } }
   }
   function homeKey(code) {
     var list = focusables(); if (!list.length) return;

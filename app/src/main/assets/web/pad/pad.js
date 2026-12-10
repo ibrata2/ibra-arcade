@@ -67,6 +67,8 @@
 
   // ---------------------------------------------------------------- الواجهة حسب اللعبة
   function applyLayout(m) {
+    // الأزرار راح تنمسح وتنرسم: نفلت أي زر مدعوس حتى ما يعلگ (مثلاً A اللي شغّل اللعبة)
+    releaseAll(true);
     layout = m;
     active = m.active !== false;
     $('#gtitle').textContent = m.title || 'IBRA ARCADE';

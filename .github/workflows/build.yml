@@ -22,6 +22,18 @@ jobs:
           repository: ibrata2/ibra-rescue
           path: games-src/rescue
 
+      - name: Get IBRA World Tour
+        uses: actions/checkout@v4
+        with:
+          repository: ibrata2/ibra-world-tour
+          path: games-src/worldtour
+
+      - name: Get IBRA TANK
+        uses: actions/checkout@v4
+        with:
+          repository: ibrata2/ibra-tank
+          path: games-src/tank
+
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
 
@@ -36,7 +48,15 @@ jobs:
           mkdir -p app/src/main/assets/web/games
           rm -rf app/src/main/assets/web/games/rescue
           cp -r games-src/rescue/app app/src/main/assets/web/games/rescue
-          ls app/src/main/assets/web/games/rescue | head
+          rm -rf app/src/main/assets/web/games/worldtour
+          cp -r games-src/worldtour/app app/src/main/assets/web/games/worldtour
+          python3 -c "from PIL import Image; Image.open('games-src/worldtour/build/icon.png').resize((256,256)).save('app/src/main/assets/web/games/worldtour/icon.png')" || cp games-src/worldtour/build/icon.png app/src/main/assets/web/games/worldtour/icon.png
+          # الدبابة: النسخة الخفيفة (نفس نسخة الموبايل)
+          (cd games-src/tank && npm ci --no-audit --no-fund && npm run bundle:mobile)
+          rm -rf app/src/main/assets/web/games/tank
+          cp -r games-src/tank/www app/src/main/assets/web/games/tank
+          python3 -c "from PIL import Image; Image.open('games-src/tank/build/icon.png').convert('RGBA').resize((256,256)).save('app/src/main/assets/web/games/tank/icon.png')" || cp games-src/tank/build/icon.png app/src/main/assets/web/games/tank/icon.png
+          ls app/src/main/assets/web/games
 
       # ---------- البناء ----------
       - uses: actions/setup-java@v4

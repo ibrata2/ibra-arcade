@@ -6,3 +6,5 @@ local.properties
 .idea/
 # اللعبة تنجاب من مستودعها وقت البناء
 app/src/main/assets/web/games/rescue/
+app/src/main/assets/web/games/worldtour/
+app/src/main/assets/web/games/tank/

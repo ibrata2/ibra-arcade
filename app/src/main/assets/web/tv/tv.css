@@ -36,9 +36,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .main{flex:1;display:flex;gap:56px;margin-top:40px;min-height:0}
 .left{flex:1;display:flex;flex-direction:column;min-width:0}
 .sec{font-size:34px;color:var(--gold);font-weight:700;margin-bottom:22px}
-.games{display:grid;grid-template-columns:repeat(2,1fr);gap:30px}
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;overflow-y:auto;overflow-x:hidden;padding:12px;margin:-12px;flex:1;min-height:0;align-content:start;scrollbar-width:none}
+.games::-webkit-scrollbar{display:none}
 
-.gcard{position:relative;height:290px;border-radius:30px;padding:30px;display:flex;align-items:flex-end;gap:26px;
+.gcard{position:relative;height:250px;border-radius:30px;padding:30px;display:flex;align-items:flex-end;gap:26px;
   background:#121016;
   border:2px solid rgba(255,255,255,.07);overflow:hidden;text-align:right;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
@@ -53,7 +54,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .gcard.soon .tag{background:rgba(242,195,91,.18);color:var(--gold2)}
 .focus{transform:scale(1.045);border-color:var(--gold)!important;box-shadow:0 0 0 6px rgba(242,195,91,.25),0 24px 60px rgba(0,0,0,.55)}
 
-.tools{display:flex;align-items:center;gap:22px;margin-top:auto}
+.tools{display:flex;align-items:center;gap:22px;margin-top:26px;flex:none}
 .tool{display:flex;align-items:center;gap:12px;font-size:28px;padding:16px 30px;border-radius:20px;background:var(--panel);border:2px solid var(--line);transition:transform .15s}
 .tool span{font-size:30px;color:var(--gold)}
 .ver{font-size:24px;color:var(--mute);margin-inline-start:auto}

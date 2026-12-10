@@ -13,24 +13,138 @@
       "players": 1,
       "stick": "arrows",
       "buttons": [
-        { "id": "A", "label": "اختيار", "code": "Enter", "color": "#5be37d" },
-        { "id": "B", "label": "إيقاف / رجوع", "code": "Escape", "color": "#ff5f5f" },
-        { "id": "X", "label": "طوّل الحبل", "code": "KeyE", "color": "#3ad1f0" },
-        { "id": "Y", "label": "قصّر الحبل", "code": "KeyQ", "color": "#f5c542" }
+        {
+          "id": "A",
+          "label": "اختيار",
+          "code": "Enter",
+          "color": "#5be37d"
+        },
+        {
+          "id": "B",
+          "label": "إيقاف / رجوع",
+          "code": "Escape",
+          "color": "#ff5f5f"
+        },
+        {
+          "id": "X",
+          "label": "طوّل الحبل",
+          "code": "KeyE",
+          "color": "#3ad1f0"
+        },
+        {
+          "id": "Y",
+          "label": "قصّر الحبل",
+          "code": "KeyQ",
+          "color": "#f5c542"
+        }
       ],
       "extra": [
-        { "label": "إعادة المهمة", "code": "KeyR" }
+        {
+          "label": "إعادة المهمة",
+          "code": "KeyR"
+        }
+      ]
+    },
+    {
+      "id": "worldtour",
+      "ready": true,
+      "name": "IBRA World Tour",
+      "nameAr": "جولة حول العالم",
+      "desc": "مدن العالم، وحوش، وأنقذ حبيبتك",
+      "url": "games/worldtour/index.html",
+      "icon": "games/worldtour/icon.png",
+      "color": "#e0453a",
+      "players": 1,
+      "stick": "arrows",
+      "buttons": [
+        {
+          "id": "A",
+          "label": "قفز",
+          "code": "Space",
+          "color": "#5be37d"
+        },
+        {
+          "id": "B",
+          "label": "إيقاف / رجوع",
+          "code": "Escape",
+          "color": "#ff5f5f"
+        },
+        {
+          "id": "X",
+          "label": "ضرب",
+          "code": "KeyZ",
+          "color": "#3ad1f0"
+        },
+        {
+          "id": "Y",
+          "label": "ركض",
+          "code": "ShiftLeft",
+          "color": "#f5c542"
+        }
+      ],
+      "extra": [
+        {
+          "label": "دخول",
+          "code": "Enter"
+        },
+        {
+          "label": "كتم الصوت",
+          "code": "KeyM"
+        }
       ]
     },
     {
       "id": "tank",
-      "ready": false,
+      "ready": true,
       "name": "IBRA TANK",
       "nameAr": "الدبابة",
-      "desc": "قريباً — نسخة خفيفة للتلفزيون",
-      "emoji": "🛡️",
+      "desc": "دافع عن العراق بالدبابة والهليكوبتر",
+      "url": "games/tank/index.html",
+      "icon": "games/tank/icon.png",
       "color": "#8fae3c",
-      "players": 2
+      "players": 1,
+      "stick": "arrows",
+      "nav": ".screen.show",
+      "buttons": [
+        {
+          "id": "A",
+          "label": "اضرب",
+          "code": "Space",
+          "color": "#ff5f5f"
+        },
+        {
+          "id": "B",
+          "label": "إيقاف",
+          "code": "Escape",
+          "color": "#9d9486"
+        },
+        {
+          "id": "X",
+          "label": "سلاح ثاني",
+          "code": "KeyE",
+          "color": "#3ad1f0"
+        },
+        {
+          "id": "Y",
+          "label": "اختيار",
+          "code": "Enter",
+          "color": "#5be37d"
+        }
+      ],
+      "extra": [
+        {
+          "label": "صعود",
+          "code": "KeyR"
+        },
+        {
+          "label": "نزول",
+          "code": "KeyF"
+        },
+        {
+          "label": "الجودة",
+          "code": "KeyQ"
+        }
+      ]
     },
     {
       "id": "zombie",
