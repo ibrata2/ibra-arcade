@@ -143,6 +143,10 @@
     if (!p) return;
     if (m.t === 'hello') { players[p] = { name: m.name || ('لاعب ' + p) }; renderPlayers(); sendLayout(p); postPlayers(); return; }
     if (m.t === 'k') { onKey(p, m.c, !!m.d); return; }
+    if (m.t === 'ax') {
+      if (current && isActive(p)) try { $('#frame').contentWindow.postMessage({ ibraAxis: { p: p, x: m.x, y: m.y } }, '*'); } catch (e) { }
+      return;
+    }
     if (m.t === 'm') { moveCursor(m.x, m.y); return; }
     if (m.t === 'tap') { tapCursor(); return; }
     if (m.t === 'home') { if (current) closeGame(); else closeModal(); return; }
@@ -163,7 +167,7 @@
       return { t: 'layout', to: p, game: 'home', title: 'IBRA ARCADE', active: true, stick: 'arrows',
         buttons: [{ id: 'A', label: 'اختيار', code: 'Enter', color: '#5be37d' }, { id: 'B', label: 'رجوع', code: 'Escape', color: '#ff5f5f' }] };
     }
-    return { t: 'layout', to: p, game: current.id, title: current.name + ' — ' + current.nameAr,
+    return { t: 'layout', to: p, game: current.id, title: current.name + ' — ' + current.nameAr, pedals: !!current.pedals,
       active: isActive(p), controller: controller(), stick: current.stick || 'arrows',
       buttons: current.buttons || [], extra: current.extra || [] };
   }

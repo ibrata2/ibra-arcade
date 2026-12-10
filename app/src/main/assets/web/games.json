@@ -174,6 +174,46 @@
       ]
     },
     {
+      "id": "cars",
+      "ready": true,
+      "name": "IBRA CARS",
+      "nameAr": "سيارات جماعي",
+      "desc": "سباق ببغداد وساحة تصادم — لحد 4",
+      "url": "games/cars/index.html",
+      "icon": "games/cars/icon.png",
+      "color": "#3ad1f0",
+      "players": 4,
+      "input": "pad",
+      "stick": "wheel",
+      "pedals": true,
+      "buttons": [
+        {
+          "id": "A",
+          "label": "بانزين",
+          "code": "KeyW",
+          "color": "#5be37d"
+        },
+        {
+          "id": "B",
+          "label": "بريك",
+          "code": "KeyS",
+          "color": "#ff5f5f"
+        },
+        {
+          "id": "X",
+          "label": "نيترو",
+          "code": "ShiftLeft",
+          "color": "#3ad1f0"
+        },
+        {
+          "id": "Y",
+          "label": "سلاح/مود",
+          "code": "KeyF",
+          "color": "#f5c542"
+        }
+      ]
+    },
+    {
       "id": "penguins",
       "ready": false,
       "name": "IBRA PENGUINS",

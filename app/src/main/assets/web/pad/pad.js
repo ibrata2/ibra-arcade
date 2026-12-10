@@ -77,7 +77,11 @@
 
     var box = $('#buttons'); box.innerHTML = '';
     var btns = m.buttons || [];
-    box.className = 'abxy' + (btns.length <= 2 ? ' n2' : '');
+    box.className = 'abxy' + (m.pedals ? ' pedals' : btns.length <= 2 ? ' n2' : '');
+    // سكان عرضي للسيارات بدل الجويستك الدائري
+    wheel = m.stick === 'wheel';
+    stick.classList.toggle('wheel', wheel);
+    setStick(0, 0, true);
     btns.slice(0, 4).forEach(function (b) {
       var el = document.createElement('button');
       el.className = b.id || 'A';
@@ -130,16 +134,35 @@
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
 
   // ---------------------------------------------------------------- الجويستك (8 اتجاهات → أسهم)
-  var stick = $('#stick'), knob = $('#knob'), stickPid = null, dirNow = '';
+  var stick = $('#stick'), knob = $('#knob'), stickPid = null, dirNow = '', wheel = false, axT = 0, axLast = '';
+  // قيمة الجويستك الدقيقة (-1..1) للألعاب اللي تحتاجها مثل السيارات
+  function sendAxis(x, y, force) {
+    var k = x.toFixed(2) + ',' + y.toFixed(2);
+    if (k === axLast) return;
+    var now = Date.now();
+    if (!force && now - axT < 33) return;
+    axT = now; axLast = k;
+    send({ t: 'ax', x: +x.toFixed(2), y: +y.toFixed(2) });
+  }
   var DIRS = { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight' };
 
   function stickMove(e) {
     var r = stick.getBoundingClientRect();
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
     var dx = e.clientX - cx, dy = e.clientY - cy;
+    if (wheel) {
+      var mw = r.width / 2 - r.height / 2;
+      dx = Math.max(-mw, Math.min(mw, dx)); dy = 0;
+      setStick(dx, 0, false);
+      sendAxis(dx / mw, 0);
+      var dw = dx > mw * 0.18 ? 'r' : dx < -mw * 0.18 ? 'l' : '';
+      applyDir(dw);
+      return;
+    }
     var len = Math.sqrt(dx * dx + dy * dy), max = R * 0.62;
     if (len > max) { dx = dx / len * max; dy = dy / len * max; }
     setStick(dx, dy, false);
+    sendAxis(dx / max, dy / max);
     // الاتجاه
     var dir = '';
     if (len > R * 0.22) {
@@ -153,7 +176,7 @@
   }
   function setStick(dx, dy, reset) {
     knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    if (reset) { applyDir(''); stick.classList.remove('active'); }
+    if (reset) { applyDir(''); stick.classList.remove('active'); sendAxis(0, 0, true); }
   }
   function applyDir(dir) {
     if (dir === dirNow) return;

@@ -85,3 +85,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   #app{flex-direction:column}
   .rotate div{font-size:18px}
 }
+
+/* سكان السيارات */
+.stick.wheel{--s:auto;width:min(46vw,440px);height:min(26vmin,120px);border-radius:999px;
+  background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.09) 50%,rgba(255,255,255,.03))}
+.stick.wheel .ring{top:50%;bottom:auto;left:12%;right:12%;height:0;border-radius:0;border-width:1.5px 0 0}
+.stick.wheel .knob{width:min(22vmin,100px);height:min(22vmin,100px);margin:calc(min(22vmin,100px) / -2) 0 0 calc(min(22vmin,100px) / -2)}
+.stick.wheel .ar.u,.stick.wheel .ar.d{display:none}
+.stick.wheel .ar.l{left:18px}.stick.wheel .ar.r{right:18px}
+/* دواسات */
+.abxy.pedals{--b:min(17vmin,92px);width:calc(var(--b)*3);height:calc(var(--b)*3.2)}
+.abxy.pedals button{border-radius:22px}
+.abxy.pedals .A{left:auto;right:0;bottom:0;top:auto;width:calc(var(--b)*1.35);height:calc(var(--b)*2.1)}
+.abxy.pedals .B{right:auto;left:0;bottom:0;top:auto;width:calc(var(--b)*1.45);height:calc(var(--b)*1.25)}
+.abxy.pedals .X{left:auto;right:0;top:0;width:calc(var(--b)*1.35);height:calc(var(--b)*.95)}
+.abxy.pedals .Y{left:0;top:0;width:calc(var(--b)*1.45);height:calc(var(--b)*.95)}
+.abxy.pedals button b{font-size:calc(var(--b)*.26)}
+.abxy.pedals button small{font-size:calc(var(--b)*.2)}
+@media (orientation:portrait){.stick.wheel{width:min(80vw,440px)}}
