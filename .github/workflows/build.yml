@@ -34,6 +34,12 @@ jobs:
           repository: ibrata2/ibra-tank
           path: games-src/tank
 
+      - name: Get IBRA WORM
+        uses: actions/checkout@v4
+        with:
+          repository: ibrata2/ibra-worm
+          path: games-src/worm
+
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
 
@@ -56,6 +62,12 @@ jobs:
           rm -rf app/src/main/assets/web/games/tank
           cp -r games-src/tank/www app/src/main/assets/web/games/tank
           python3 -c "from PIL import Image; Image.open('games-src/tank/build/icon.png').convert('RGBA').resize((256,256)).save('app/src/main/assets/web/games/tank/icon.png')" || cp games-src/tank/build/icon.png app/src/main/assets/web/games/tank/icon.png
+          # الدودة: نفس اللعبة، تنفتح بوضع التلفزيون (?arcade=1) لحد 4 لاعبين
+          v=$(node -p "require('./games-src/worm/package.json').version")
+          printf "window.APP_VERSION = '%s';\n" "$v" > games-src/worm/app/js/version.js
+          rm -rf app/src/main/assets/web/games/worm
+          cp -r games-src/worm/app app/src/main/assets/web/games/worm
+          python3 -c "from PIL import Image; Image.open('games-src/worm/build/icon.png').convert('RGBA').resize((256,256)).save('app/src/main/assets/web/games/worm/icon.png')" || true
           ls app/src/main/assets/web/games
 
       # ---------- البناء ----------

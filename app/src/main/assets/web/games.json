@@ -214,6 +214,45 @@
       ]
     },
     {
+      "id": "worm",
+      "ready": true,
+      "name": "IBRA WORM",
+      "nameAr": "دودة إبرا",
+      "desc": "كُل، اكبر، وحاصر الكل — لحد 4 لاعبين",
+      "url": "games/worm/index.html?arcade=1",
+      "icon": "games/worm/icon.png",
+      "color": "#ff4d5e",
+      "players": 4,
+      "input": "pad",
+      "stick": "arrows",
+      "buttons": [
+        {
+          "id": "A",
+          "label": "تسريع / ابدأ",
+          "code": "Space",
+          "color": "#5be37d"
+        },
+        {
+          "id": "B",
+          "label": "رجوع",
+          "code": "Escape",
+          "color": "#ff5f5f"
+        },
+        {
+          "id": "X",
+          "label": "الشكل التالي",
+          "code": "KeyE",
+          "color": "#3ad1f0"
+        },
+        {
+          "id": "Y",
+          "label": "الشكل السابق",
+          "code": "KeyQ",
+          "color": "#f5c542"
+        }
+      ]
+    },
+    {
       "id": "penguins",
       "ready": false,
       "name": "IBRA PENGUINS",
