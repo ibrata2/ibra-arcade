@@ -67,7 +67,14 @@
 
   // ---------------------------------------------------------------- الواجهة حسب اللعبة
   function applyLayout(m) {
-    // الأزرار راح تنمسح وتنرسم: نفلت أي زر مدعوس حتى ما يعلگ (مثلاً A اللي شغّل اللعبة)
+    // نفلت الأزرار بس إذا تغيرت اللعبة أو صار دور غيرك (مثلاً A اللي شغّل اللعبة)،
+    // مو كل مرة يدخل أو يطلع لاعب، حتى ما يضيع الاتجاه وانت ماسك الجويستك
+    var same = layout && layout.game === m.game && (layout.active !== false) === (m.active !== false) && layout.stick === m.stick;
+    if (same) {
+      layout = m;
+      $('#gtitle').textContent = m.title || 'IBRA ARCADE';
+      return;
+    }
     releaseAll(true);
     layout = m;
     active = m.active !== false;
@@ -100,22 +107,39 @@
     });
   }
 
-  function bindHold(el, code) {
-    var pid = null;
-    el.addEventListener('pointerdown', function (e) {
+
+  // ---------------------------------------------------------------- لمس متعدد ثابت
+  // نستعمل أحداث اللمس مباشرة: كل إصبع له رقم، والمتصفح ما يلغيها إذا دست بإصبع ثاني
+  // (أحداث pointer كانت تنلغي بالآيفون والأندرويد ويضيع الاتجاه)
+  function track(el, start, move, end) {
+    var tid = null;
+    el.addEventListener('touchstart', function (e) {
       e.preventDefault();
-      pid = e.pointerId;
-      try { el.setPointerCapture(pid); } catch (x) { }
-      el.classList.add('down'); key(code, true); buzz(14);
-    });
-    function up(e) {
-      if (pid === null || (e && e.pointerId !== pid)) return;
-      pid = null; el.classList.remove('down'); key(code, false);
+      if (tid !== null) return;
+      var t = e.changedTouches[0]; tid = t.identifier; start(t);
+    }, { passive: false });
+    el.addEventListener('touchmove', function (e) {
+      e.preventDefault();
+      for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) move(e.changedTouches[i]);
+    }, { passive: false });
+    function fin(e) {
+      for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) { tid = null; end(e.changedTouches[i]); }
     }
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    el.addEventListener('lostpointercapture', up);
+    el.addEventListener('touchend', fin);
+    el.addEventListener('touchcancel', fin);
+    // ماوس (الحاسبة)
+    var mdown = false;
+    el.addEventListener('mousedown', function (e) { if (tid !== null) return; e.preventDefault(); mdown = true; start(e); });
+    addEventListener('mousemove', function (e) { if (mdown) move(e); });
+    addEventListener('mouseup', function (e) { if (mdown) { mdown = false; end(e); } });
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  function bindHold(el, code) {
+    track(el,
+      function () { el.classList.add('down'); key(code, true); buzz(14); },
+      function () { },
+      function () { el.classList.remove('down'); key(code, false); });
   }
 
   function key(code, down) {
@@ -189,16 +213,10 @@
     });
     if (dir && dir !== old) buzz(8);
   }
-  stick.addEventListener('pointerdown', function (e) {
-    e.preventDefault(); stickPid = e.pointerId;
-    try { stick.setPointerCapture(stickPid); } catch (x) { }
-    stick.classList.add('active'); stickMove(e);
-  });
-  stick.addEventListener('pointermove', function (e) { if (e.pointerId === stickPid) stickMove(e); });
-  function stickUp(e) { if (e.pointerId !== stickPid) return; stickPid = null; setStick(0, 0, true); }
-  stick.addEventListener('pointerup', stickUp);
-  stick.addEventListener('pointercancel', stickUp);
-  stick.addEventListener('lostpointercapture', stickUp);
+  track(stick,
+    function (t) { stick.classList.add('active'); stickMove(t); },
+    function (t) { stickMove(t); },
+    function () { setStick(0, 0, true); });
 
   // ---------------------------------------------------------------- وضع الماوس
   var mouseMode = false;
@@ -210,30 +228,27 @@
     if (mouseMode) send({ t: 'm', x: 0, y: 0 });
   });
   var tp = $('#tp'), last = null, moved = 0, downAt = 0, acc = { x: 0, y: 0 }, flushT = 0;
-  tp.addEventListener('pointerdown', function (e) {
-    e.preventDefault(); last = { x: e.clientX, y: e.clientY }; moved = 0; downAt = Date.now();
-    try { tp.setPointerCapture(e.pointerId); } catch (x) { }
-  });
-  tp.addEventListener('pointermove', function (e) {
-    if (!last) return;
-    var dx = e.clientX - last.x, dy = e.clientY - last.y;
-    last = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy);
-    // تسريع خفيف للحركات السريعة
-    var sp = Math.sqrt(dx * dx + dy * dy), f = sp > 12 ? 1.8 : 1;
-    acc.x += dx * f; acc.y += dy * f;
-    if (!flushT) flushT = requestAnimationFrame(function () {
-      flushT = 0;
-      if (acc.x || acc.y) send({ t: 'm', x: Math.round(acc.x), y: Math.round(acc.y) });
-      acc.x = acc.y = 0;
+  track(tp,
+    function (t) { last = { x: t.clientX, y: t.clientY }; moved = 0; downAt = Date.now(); },
+    function (t) {
+      if (!last) return;
+      var dx = t.clientX - last.x, dy = t.clientY - last.y;
+      last = { x: t.clientX, y: t.clientY }; moved += Math.abs(dx) + Math.abs(dy);
+      // تسريع خفيف للحركات السريعة
+      var sp = Math.sqrt(dx * dx + dy * dy), f = sp > 12 ? 1.8 : 1;
+      acc.x += dx * f; acc.y += dy * f;
+      if (!flushT) flushT = requestAnimationFrame(function () {
+        flushT = 0;
+        if (acc.x || acc.y) send({ t: 'm', x: Math.round(acc.x), y: Math.round(acc.y) });
+        acc.x = acc.y = 0;
+      });
+    },
+    function () {
+      if (last && moved < 10 && Date.now() - downAt < 300) { send({ t: 'tap' }); buzz(14); }
+      last = null;
     });
-  });
-  tp.addEventListener('pointerup', function () {
-    if (last && moved < 10 && Date.now() - downAt < 300) { send({ t: 'tap' }); buzz(14); }
-    last = null;
-  });
   $('#tpClick').addEventListener('click', function () { send({ t: 'tap' }); buzz(14); });
-  $('#tpBack').addEventListener('pointerdown', function (e) { e.preventDefault(); key('Escape', true); buzz(14); });
-  $('#tpBack').addEventListener('pointerup', function () { key('Escape', false); });
+  bindHold($('#tpBack'), 'Escape');
 
   // ---------------------------------------------------------------- أزرار الشريط
   $('#bHome').addEventListener('click', function () { releaseAll(true); send({ t: 'home' }); buzz(20); });
@@ -259,5 +274,6 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) releaseAll(true); });
   addEventListener('blur', function () { releaseAll(true); });
 
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   connect();
 })();

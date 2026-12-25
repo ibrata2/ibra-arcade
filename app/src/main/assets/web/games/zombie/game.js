@@ -361,7 +361,7 @@
   function startGame() {
     syncPlayers();
     if (!plist().length) { joined[1] = { name: 'لاعب 1' }; syncPlayers(); }
-    plist().forEach(function (pl) { var n = makePlayer(pl.p, pl); players[pl.p] = n; });
+    plist().forEach(function (pl) { var n = makePlayer(pl.p, pl); n.input = pl.input; players[pl.p] = n; });  // نحتفظ بالأزرار المدعوسة
     zombies = []; bullets = []; pickups = []; parts = []; floats = [];
     G.mode = 'play'; G.wave = 0; G.killsTotal = 0; G.t = 0;
     nextWave();
