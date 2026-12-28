@@ -34,7 +34,7 @@ jobs:
           repository: ibrata2/ibra-tank
           path: games-src/tank
 
-      - name: Get IBRA WORM
+      - name: Get IBRA SNAKE (حية ابرا)
         uses: actions/checkout@v4
         with:
           repository: ibrata2/ibra-worm
